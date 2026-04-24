@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Evaluator Pro</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --border: #30363d;
+    --purple: #a371f7;
+    --purple2: #7c3aed;
+    --blue: #58a6ff;
+    --cyan: #39d0f7;
+    --green: #3fb950;
+    --yellow: #d29922;
+    --orange: #f0883e;
+    --red: #f85149;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #c9d1d9;
+    --glow: 0 0 20px rgba(163,113,247,0.3);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 10% 20%, rgba(124,58,237,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(57,208,247,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(88,166,255,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 30px 0 24px;
+    position: relative;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+  .logo-icon {
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, var(--purple2), var(--cyan));
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    box-shadow: var(--glow);
+  }
+  header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--purple), var(--cyan), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+  }
+  header p {
+    color: var(--text2);
+    font-size: 1rem;
+    margin-top: 6px;
+  }
+  .version-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--purple2), #4f46e5);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    margin-left: 10px;
+    vertical-align: middle;
+    text-transform: uppercase;
+  }
+
+  /* Framework reference */
+  .framework-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 0 0 24px;
+    padding: 14px 20px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .fw-tag {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    color: var(--text3);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .fw-tag:hover { border-color: var(--purple); color: var(--purple); transform: translateY(-1px); }
+  .fw-tag .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* Main grid */
+  .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media(max-width: 750px) { .main-grid { grid-template-columns: 1fr; } }
+
+  /* Cards */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: #3d444d; }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .card-header h2 { font-size: 1.05rem; font-weight: 700; }
+  .card-header p { font-size: 0.8rem; color: var(--text2); margin-top: 2px; }
+
+  /* Textarea */
+  textarea {
+    width: 100%;
+    min-height: 200px;
+    background: var(--bg3);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    padding: 14px;
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  textarea:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(163,113,247,0.15);
+  }
+  textarea::placeholder { color: var(--text2); }
+
+  /* Char counter */
+  .char-info {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 0.76rem;
+    color: var(--text2);
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--purple2), #4f46e5);
+    color: white;
+    box-shadow: 0 4px 15px rgba(124,58,237,0.4);
+  }
+  .btn-primary:hover { box-shadow: 0 6px 20px rgba(124,58,237,0.5); }
+  .btn-success {
+    background: linear-gradient(135deg, #166534, var(--green));
+    color: white;
+    box-shadow: 0 4px 15px rgba(63,185,80,0.3);
+  }
+  .btn-danger {
+    background: linear-gradient(135deg, #7f1d1d, var(--red));
+    color: white;
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--text3);
+    border: 1.5px solid var(--border);
+  }
+  .btn-outline:hover { border-color: var(--purple); color: var(--purple); }
+  .btn-cyan {
+    background: linear-gradient(135deg, #0e7490, var(--cyan));
+    color: #0d1117;
+    font-weight: 700;
+    box-shadow: 0 4px 15px rgba(57,208,247,0.3);
+  }
+  .btn-orange {
+    background: linear-gradient(135deg, #92400e, var(--orange));
+    color: white;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Score display */
+  .score-section {
+    text-align: center;
+    padding: 20px 0 14px;
+  }
+  .score-ring-wrap {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 10px;
+  }
+  .score-ring {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    border: 6px solid transparent;
+    background: var(--bg3);
+    position: relative;
+    transition: all 0.5s;
+  }
+  .score-ring::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    background: conic-gradient(var(--score-color, var(--purple)) var(--score-deg, 0deg), var(--bg3) 0deg);
+    z-index: -1;
+    transition: all 0.8s ease;
+  }
+  .score-number {
+    font-size: 2.8rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--score-color, var(--text));
+    transition: color 0.5s;
+  }
+  .score-denom { font-size: 0.9rem; color: var(--text2); }
+  .score-label { font-size: 0.85rem; font-weight: 700; margin-top: 4px; letter-spacing: 0.5px; }
+  .score-emoji { font-size: 1.8rem; margin-bottom: 4px; }
+
+  /* Criteria bars */
+  .criteria-list { margin-top: 6px; }
+  .criterion {
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    background: var(--bg3);
+    border-radius: 10px;
+    border-left: 3px solid var(--border);
+    transition: border-color 0.3s;
+  }
+  .criterion.pass { border-left-color: var(--green); }
+  .criterion.partial { border-left-color: var(--yellow); }
+  .criterion.fail { border-left-color: var(--red); }
+  .crit-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .crit-name { font-size: 0.83rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .crit-score { font-size: 0.78rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+  .crit-score.pass { background: rgba(63,185,80,0.15); color: var(--green); }
+  .crit-score.partial { background: rgba(210,153,34,0.15); color: var(--yellow); }
+  .crit-score.fail { background: rgba(248,81,73,0.15); color: var(--red); }
+  .crit-bar-bg { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .crit-bar { height: 100%; border-radius: 2px; transition: width 0.8s ease; }
+  .crit-note { font-size: 0.75rem; color: var(--text2); margin-top: 5px; }
+
+  /* Missing / suggestions */
+  .missing-section { margin-top: 16px; }
+  .section-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text2);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .missing-item {
+    display: flex;
+    gap: 10px;
+    padding: 10px 12px;
+    background: rgba(248,81,73,0.08);
+    border: 1px solid rgba(248,81,73,0.2);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 0.83rem;
+    color: var(--text3);
+    align-items: flex-start;
+  }
+  .missing-item .icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+  /* Optimized prompt */
+  .optimized-box {
+    background: rgba(57,208,247,0.05);
+    border: 1.5px solid rgba(57,208,247,0.3);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--text3);
+    white-space: pre-wrap;
+    position: relative;
+    font-family: 'Segoe UI', sans-serif;
+  }
+  .copy-float {
+    position: absolute;
+    top: 10px; right: 10px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.2s;
+  }
+  .copy-float:hover { color: var(--cyan); border-color: var(--cyan); }
+
+  /* Saved prompts */
+  .saved-list { max-height: 320px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+  .saved-item {
+    padding: 12px 14px;
+    background: var(--bg3);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .saved-item:hover { border-color: var(--purple); }
+  .saved-item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .saved-score-badge {
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 6px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .saved-date { font-size: 0.72rem; color: var(--text2); }
+  .saved-preview { font-size: 0.78rem; color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 280px; }
+  .saved-del {
+    position: absolute;
+    top: 10px; right: 10px;
+    background: none;
+    border: none;
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 2px 6px;
+    border-radius: 6px;
+    transition: all 0.2s;
+    z-index: 2;
+  }
+  .saved-del:hover { color: var(--red); background: rgba(248,81,73,0.1); }
+
+  /* Tips panel */
+  .tips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media(max-width:500px) { .tips-grid { grid-template-columns: 1fr; } }
+  .tip-card {
+    padding: 12px;
+    background: var(--bg3);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--text3);
+    line-height: 1.5;
+  }
+  .tip-card strong { display: block; font-size: 0.8rem; margin-bottom: 4px; }
+
+  /* Loading */
+  .loading { text-align: center; padding: 30px 0; }
+  .spinner {
+    width: 42px; height: 42px;
+    border: 4px solid var(--border);
+    border-top-color: var(--purple);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 30px; right: 30px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 0.88rem;
+    color: var(--text);
+    display: none;
+    z-index: 1000;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  /* Empty state */
+  .empty-state { text-align: center; padding: 30px; color: var(--text2); font-size: 0.85rem; }
+  .empty-state .big-icon { font-size: 3rem; margin-bottom: 10px; display: block; }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  /* Full width card */
+  .full-card { grid-column: 1 / -1; }
+
+  /* Responsive tweaks */
+  @media(max-width:600px) {
+    header h1 { font-size: 1.6rem; }
+    .main-grid { gap: 14px; }
+    .btn-row { gap: 8px; }
+    .btn { padding: 8px 14px; font-size: 0.82rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🎯</div>
+      <div>
+        <h1>Prompt Evaluator Pro <span class="version-badge">v2.0</span></h1>
+      </div>
+    </div>
+    <p>Evalúa, califica y optimiza tus prompts según estándares profesionales 2025</p>
+  </header>
+
+  <!-- Framework Reference Bar -->
+  <div class="framework-bar">
+    <span style="font-size:0.78rem;color:var(--text2);font-weight:700;margin-right:4px;">Criterios:</span>
+    <div class="fw-tag"><span class="dot" style="background:#a371f7"></span> Rol / Persona</div>
+    <div class="fw-tag"><span class="dot" style="background:#58a6ff"></span> Contexto</div>
+    <div class="fw-tag"><span class="dot" style="background:#39d0f7"></span> Tarea / Objetivo</div>
+    <div class="fw-tag"><span class="dot" style="background:#3fb950"></span> Formato / Estructura</div>
+    <div class="fw-tag"><span class="dot" style="background:#d29922"></span> Restricciones</div>
+    <div class="fw-tag"><span class="dot" style="background:#f0883e"></span> Tono / Audiencia</div>
+    <div class="fw-tag"><span class="dot" style="background:#f85149"></span> Ejemplos (Few-Shot)</div>
+    <div class="fw-tag"><span class="dot" style="background:#e879f9"></span> Razonamiento (CoT)</div>
+    <div class="fw-tag"><span class="dot" style="background:#fbbf24"></span> Especificidad</div>
+    <div class="fw-tag"><span class="dot" style="background:#a3e635"></span> Claridad</div>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- INPUT CARD -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:linear-gradient(135deg,#7c3aed,#4f46e5)">✍️</div>
+        <div>
+          <h2>Tu Prompt</h2>
+          <p>Escribe o pega el prompt a evaluar</p>
+        </div>
+      </div>
+      <textarea id="promptInput" placeholder="Escribe aquí tu prompt...
+
+Ejemplo de prompt profesional:
+'Actúa como un experto en marketing digital con 10 años de experiencia. Necesito que crees una estrategia de contenido para LinkedIn dirigida a CEOs del sector fintech en México. El objetivo es aumentar la visibilidad de mi marca personal. Por favor, presenta la estrategia en formato de tabla con: semana, tipo de contenido, tema y llamada a acción. Mantén un tono profesional pero accesible. Evita el uso de jerga técnica excesiva. Incluye al menos 4 semanas de contenido.'"></textarea>
+      <div class="char-info">
+        <span id="charCount">0 caracteres · 0 palabras</span>
+        <span id="qualityHint" style="color:var(--text2)">—</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="evalBtn" onclick="evaluatePrompt()">
+          🔍 Evaluar Prompt
+        </button>
+        <button class="btn btn-danger" onclick="clearPrompt()">
+          🗑️ Limpiar
+        </button>
+        <button class="btn btn-success" onclick="savePrompt()">
+          💾 Guardar
+        </button>
+        <button class="btn btn-orange" onclick="loadExample()">
+          💡 Ejemplo
+        </button>
+      </div>
+    </div>
+
+    <!-- RESULTS CARD -->
+    <div class="card" id="resultsCard">
+      <div class="card-header">
+        <div class="card-icon" style="background:linear-gradient(135deg,#0e7490,#39d0f7)">📊</div>
+        <div>
+          <h2>Resultados</h2>
+          <p>Análisis detallado de tu prompt</p>
+        </div>
+      </div>
+      <div id="resultsContent">
+        <div class="empty-state">
+          <span class="big-icon">🎯</span>
+          Escribe un prompt y presiona<br><strong>"Evaluar Prompt"</strong> para comenzar
+        </div>
+      </div>
+    </div>
+
+    <!-- MISSING + OPTIMIZED CARD -->
+    <div class="card" id="feedbackCard" style="display:none">
+      <div class="card-header">
+        <div class="card-icon" style="background:linear-gradient(135deg,#f85149,#f0883e)">⚡</div>
+        <div>
+          <h2>Qué le faltó</h2>
+          <p>Elementos faltantes para un 10/10</p>
+        </div>
+      </div>
+      <div id="missingContent"></div>
+    </div>
+
+    <!-- OPTIMIZED CARD -->
+    <div class="card" id="optimizedCard" style="display:none">
+      <div class="card-header">
+        <div class="card-icon" style="background:linear-gradient(135deg,#166534,#3fb950)">✨</div>
+        <div>
+          <h2>Prompt Optimizado</h2>
+          <p>Versión mejorada para obtener 10/10</p>
+        </div>
+      </div>
+      <div id="optimizedContent"></div>
+      <div class="btn-row" style="margin-top:14px">
+        <button class="btn btn-cyan" onclick="useOptimized()">📋 Usar este prompt</button>
+        <button class="btn btn-outline" onclick="copyOptimized()">📌 Copiar</button>
+      </div>
+    </div>
+
+    <!-- SAVED PROMPTS -->
+    <div class="card full-card">
+      <div class="card-header">
+        <div class="card-icon" style="background:linear-gradient(135deg,#92400e,#f0883e)">📁</div>
+        <div>
+          <h2>Prompts Guardados</h2>
+          <p>Biblioteca local de prompts evaluados</p>
+        </div>
+        <button class="btn btn-outline" style="margin-left:auto" onclick="exportAll()">⬇️ Exportar todo</button>
+      </div>
+      <div class="saved-list" id="savedList">
+        <div class="empty-state">
+          <span class="big-icon">📂</span>
+          Aún no hay prompts guardados.<br>Evalúa y guarda tus mejores prompts.
+        </div>
+      </div>
+    </div>
+
+    <!-- TIPS -->
+    <div class="card full-card">
+      <div class="card-header">
+        <div class="card-icon" style="background:linear-gradient(135deg,#4f46e5,#7c3aed)">📚</div>
+        <div>
+          <h2>Guía Rápida — 10 Criterios Profesionales</h2>
+          <p>Framework basado en investigación 2025</p>
+        </div>
+      </div>
+      <div class="tips-grid">
+        <div class="tip-card"><strong>🎭 1. Rol / Persona</strong>Define quién debe ser la IA: "Actúa como experto en X con Y años de experiencia..."</div>
+        <div class="tip-card"><strong>🌐 2. Contexto</strong>Proporciona situación, antecedentes y audiencia. ¿Para quién? ¿En qué situación?</div>
+        <div class="tip-card"><strong>🎯 3. Tarea Clara</strong>Usa verbos de acción: "Crea, Analiza, Genera, Compara..." Sé específico sobre qué quieres.</div>
+        <div class="tip-card"><strong>📐 4. Formato de Salida</strong>Especifica: tabla, lista, párrafos, JSON, markdown, cantidad de puntos, extensión...</div>
+        <div class="tip-card"><strong>⛔ 5. Restricciones</strong>Define límites: "Evita X", "Máximo Y palabras", "Solo usa información de Z"</div>
+        <div class="tip-card"><strong>🗣️ 6. Tono y Audiencia</strong>"Tono formal/casual/técnico para [audiencia específica]". Define el estilo esperado.</div>
+        <div class="tip-card"><strong>📝 7. Ejemplos (Few-Shot)</strong>Incluye 1-3 ejemplos del output esperado. Es la técnica más impactante para guiar resultados.</div>
+        <div class="tip-card"><strong>🧠 8. Razonamiento (CoT)</strong>"Piensa paso a paso", "Explica tu razonamiento". Mejora la calidad en tareas complejas.</div>
+        <div class="tip-card"><strong>🔬 9. Especificidad</strong>Datos concretos: números, fechas, nombres, cantidades. Evita vaguedades como "algo sobre X".</div>
+        <div class="tip-card"><strong>💡 10. Claridad</strong>Sin ambigüedades. Un colega que lo lea por primera vez debe entenderlo perfectamente.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast">✅ Acción completada</div>
+
+<script>
+// ===================== DATA =====================
+let savedPrompts = JSON.parse(localStorage.getItem('savedPrompts') || '[]');
+let lastResult = null;
+let lastPrompt = '';
+let optimizedPromptText = '';
+
+// ===================== CRITERIA ENGINE =====================
+const CRITERIA = [
+  {
+    id: 'role', name: 'Rol / Persona', icon: '🎭', color: '#a371f7', weight: 10,
+    patterns: [/actúa como|act as|eres un|you are|eres una|sé un|sé una|como experto|como especialista|como consultor|como profesional|persona:|rol:|role:|asume el rol/i],
+    check(t) {
+      const score = this.patterns[0].test(t) ? 10 : (t.length > 50 ? 2 : 0);
+      return {
+        score,
+        note: score===10 ? 'Rol definido ✓' : 'Falta definir quién debe ser la IA (ej: "Actúa como experto en...")'
+      };
+    }
+  },
+  {
+    id: 'context', name: 'Contexto / Situación', icon: '🌐', color: '#58a6ff', weight: 10,
+    check(t) {
+      const words = t.split(/\s+/).length;
+      const hasContext = /context|contexto|situación|background|para|because|porque|ya que|dado que|en el marco|actualmente|nuestra empresa|mi empresa|mi proyecto|mi negocio/i.test(t);
+      const hasAudience = /dirigid|para [a-z]+s?\b|audiencia|público|clientes|usuarios|equipo|empresa|startup|empresa/i.test(t);
+      let score = 0;
+      if (hasContext) score += 5;
+      if (hasAudience) score += 3;
+      if (words > 30) score += 2;
+      score = Math.min(score, 10);
+      return { score, note: score>=7 ? 'Buen contexto ✓' : 'Agrega más contexto: situación actual, antecedentes, para quién es' };
+    }
+  },
+  {
+    id: 'task', name: 'Tarea / Objetivo', icon: '🎯', color: '#39d0f7', weight: 12,
+    check(t) {
+      const verbs = /crea|genera|escribe|analiza|resume|explica|compara|diseña|desarrolla|redacta|elabora|list|haz|produce|write|create|generate|analyze|summarize|explain|design|build|make/i;
+      const specific = /\d+|específico|concreto|exacto|precis/i;
+      let score = 0;
+      if (verbs.test(t)) score += 6;
+      if (specific.test(t)) score += 2;
+      if (t.length > 80) score += 2;
+      score = Math.min(score, 10);
+      return { score, note: score>=7 ? 'Tarea clara ✓' : 'Usa verbos de acción concretos: "Crea", "Analiza", "Genera"... y sé específico' };
+    }
+  },
+  {
+    id: 'format', name: 'Formato de Salida', icon: '📐', color: '#3fb950', weight: 10,
+    check(t) {
+      const fmts = /tabla|list[ao]|json|markdown|bullet|párrafo|formato|estructura|sección|columna|fila|punto[s]|numerado|viñeta|esquema|outline|template|plantilla|en forma de|organizado|dividid/i;
+      const length = /palabra[s]?|caracter|frase|línea|extensión|breve|concis|corto|largo|detallado|\d+\s*(palabras|líneas|puntos|pasos)/i;
+      let score = 0;
+      if (fmts.test(t)) score += 6;
+      if (length.test(t)) score += 4;
+      score = Math.min(score, 10);
+      return { score, note: score>=7 ? 'Formato especificado ✓' : 'Especifica el formato: tabla, lista, párrafos, JSON, y la extensión deseada' };
+    }
+  },
+  {
+    id: 'constraints', name: 'Restricciones / Límites', icon: '⛔', color: '#d29922', weight: 8,
+    check(t) {
+      const neg = /no uses|no incluyas|evita|sin usar|without|avoid|don't|except|excepto|exclude|excluye|solo usa|únicamente|never|nunca/i;
+      const limits = /máximo|mínimo|solo|únicamente|limitado|restringido|limit|only|must not|no debe/i;
+      let score = 0;
+      if (neg.test(t)) score += 5;
+      if (limits.test(t)) score += 5;
+      score = Math.min(score, 10);
+      return { score, note: score>=7 ? 'Restricciones definidas ✓' : 'Define qué debe evitar o los límites del output (ej: "Evita tecnicismos")' };
+    }
+  },
+  {
+    id: 'tone', name: 'Tono y Audiencia', icon: '🗣️', color: '#f0883e', weight: 9,
+    check(t) {
+      const tone = /tono|formal|informal|profesional|casual|amigable|técnico|accesible|empático|persuasivo|neutral|objective|tone|friendly|professional|serious|humorous|conversacional/i;
+      const audience = /para [a-záéíóúñ\s]+(s\b|es\b)|dirigido a|audience|audiencia|lector|usuario|cliente|público objetivo|CEOs|directivos|estudiantes|principiantes|expertos/i;
+      let score = 0;
+      if (tone.test(t)) score += 5;
+      if (audience.test(t)) score += 5;
+      score = Math.min(score, 10);
+      return { score, note: score>=7 ? 'Tono y audiencia definidos ✓' : 'Especifica el tono (formal/casual) y a quién va dirigido el resultado' };
+    }
+  },
+  {
+    id: 'examples', name: 'Ejemplos (Few-Shot)', icon: '📝', color: '#f85149', weight: 8,
+    check(t) {
+      const ex = /ejemplo[s]?|por ejemplo|como por ejemplo|e\.g\.|such as|for example|instance|muestra|sample|aquí.*ejemplo|ejemplo.*aquí|incluye.*ejemplo|resultado.*esperado/i;
+      const quotes = (t.match(/["'«»]/g) || []).length;
+      let score = 0;
+      if (ex.test(t)) score += 7;
+      if (quotes >= 2) score += 3;
+      score = Math.min(score, 10);
+      return { score, note: score>=7 ? 'Incluye ejemplos ✓' : 'Los ejemplos son lo más impactante. Incluye 1-3 ejemplos del output esperado' };
+    }
+  },
+  {
+    id: 'reasoning', name: 'Razonamiento (CoT)', icon: '🧠', color: '#e879f9', weight: 7,
+    check(t) {
+      const cot = /paso a paso|step by step|piensa|razona|explica tu|justifica|analiza primero|think|reason|let's think|cadena de|chain of thought|primero.*luego.*finalmente|proceso de/i;
+      const score = cot.test(t) ? 10 : (t.split(/[.!?]/).length > 3 ? 3 : 0);
+      return { score, note: score>=7 ? 'Razonamiento guiado ✓' : 'Agrega "Piensa paso a paso" o pide que justifique su respuesta para mejores resultados' };
+    }
+  },
+  {
+    id: 'specificity', name: 'Especificidad', icon: '🔬', color: '#fbbf24', weight: 10,
+    check(t) {
+      const nums = (t.match(/\d+/g) || []).length;
+      const specifics = /específic|concreto|exactamente|precis|detallado|en profundidad|exhaustivo|completo|comprehensive/i.test(t);
+      const proper = (t.match(/[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+/g) || []).length;
+      let score = 0;
+      if (nums >= 2) score += 4;
+      else if (nums >= 1) score += 2;
+      if (specifics) score += 3;
+      if (proper >= 3) score += 3;
+      score = Math.min(score, 10);
+      return { score, note: score>=7 ? 'Buena especificidad ✓' : 'Añade números, fechas, nombres concretos. Evita términos vagos como "algo sobre X"' };
+    }
+  },
+  {
+    id: 'clarity', name: 'Claridad y Coherencia', icon: '💡', color: '#a3e635', weight: 9,
+    check(t) {
+      const words = t.split(/\s+/).filter(w=>w.length>0);
+      const sentences = t.split(/[.!?]+/).filter(s=>s.trim().length>5);
+      const avgWords = sentences.length > 0 ? words.length / sentences.length : 0;
+      const hasRepeat = /(.{10,})\1/.test(t);
+      let score = 8;
+      if (words.length < 15) score -= 4;
+      else if (words.length < 30) score -= 2;
+      if (avgWords > 50) score -= 2;
+      if (hasRepeat) score -= 2;
+      if (sentences.length >= 2) score += 1;
+      score = Math.max(0, Math.min(10, score));
+      return { score, note: score>=7 ? 'Prompt claro y coherente ✓' : 'Asegúrate de que el prompt sea claro. Usa oraciones concisas y evita ambigüedades' };
+    }
+  }
+];
+
+// ===================== EVALUATION =====================
+function evaluatePrompt() {
+  const text = document.getElementById('promptInput').value.trim();
+  if (!text) { showToast('⚠️ Escribe un prompt primero'); return; }
+
+  lastPrompt = text;
+  const resultsDiv = document.getElementById('resultsContent');
+  resultsDiv.innerHTML = `<div class="loading"><div class="spinner"></div><p style="color:var(--text2);font-size:0.85rem">Analizando tu prompt...</p></div>`;
+  document.getElementById('feedbackCard').style.display = 'none';
+  document.getElementById('optimizedCard').style.display = 'none';
+
+  setTimeout(() => {
+    const results = CRITERIA.map(c => {
+      const r = c.check(text);
+      return { ...c, result: r };
+    });
+
+    // Weighted score
+    const totalWeight = results.reduce((a, c) => a + c.weight, 0);
+    const rawScore = results.reduce((a, c) => a + (c.result.score / 10) * c.weight, 0);
+    const finalScore = Math.round((rawScore / totalWeight) * 10 * 10) / 10;
+    lastResult = { results, finalScore, text };
+
+    renderResults(results, finalScore);
+    renderFeedback(results, finalScore, text);
+    renderOptimized(results, text);
+  }, 600);
+}
+
+function getScoreColor(s) {
+  if (s >= 8.5) return '#3fb950';
+  if (s >= 7) return '#39d0f7';
+  if (s >= 5) return '#d29922';
+  if (s >= 3) return '#f0883e';
+  return '#f85149';
+}
+function getScoreEmoji(s) {
+  if (s >= 9) return '🏆';
+  if (s >= 8) return '⭐';
+  if (s >= 7) return '👍';
+  if (s >= 5) return '⚠️';
+  if (s >= 3) return '📝';
+  return '🔴';
+}
+function getScoreLabel(s) {
+  if (s >= 9.5) return 'PERFECTO';
+  if (s >= 8.5) return 'EXCELENTE';
+  if (s >= 7) return 'BUENO';
+  if (s >= 5) return 'REGULAR';
+  if (s >= 3) return 'DÉBIL';
+  return 'INSUFICIENTE';
+}
+
+function renderResults(results, finalScore) {
+  const col = getScoreColor(finalScore);
+  const deg = Math.round((finalScore / 10) * 360);
+
+  let html = `
+    <div class="score-section">
+      <div class="score-ring-wrap">
+        <div class="score-ring" style="--score-color:${col};--score-deg:${deg}deg">
+          <div class="score-emoji">${getScoreEmoji(finalScore)}</div>
+          <div class="score-number" style="color:${col}">${finalScore}</div>
+          <div class="score-denom">/10</div>
+        </div>
+      </div>
+      <div class="score-label" style="color:${col}">${getScoreLabel(finalScore)}</div>
+    </div>
+    <div class="divider"></div>
+    <div class="criteria-list">`;
+
+  results.forEach(c => {
+    const s = c.result.score;
+    const cls = s >= 7 ? 'pass' : s >= 4 ? 'partial' : 'fail';
+    const sCls = s >= 7 ? 'pass' : s >= 4 ? 'partial' : 'fail';
+    html += `
+      <div class="criterion ${cls}">
+        <div class="crit-header">
+          <span class="crit-name" style="color:${c.color}">${c.icon} ${c.name}</span>
+          <span class="crit-score ${sCls}">${s}/10</span>
+        </div>
+        <div class="crit-bar-bg">
+          <div class="crit-bar" style="width:${s*10}%;background:${c.color}"></div>
+        </div>
+        <div class="crit-note">${c.result.note}</div>
+      </div>`;
+  });
+
+  html += `</div>`;
+  document.getElementById('resultsContent').innerHTML = html;
+}
+
+function renderFeedback(results, finalScore, text) {
+  const missing = results.filter(c => c.result.score < 7);
+  const fc = document.getElementById('feedbackCard');
+  const mc = document.getElementById('missingContent');
+
+  if (finalScore >= 9.5) {
+    mc.innerHTML = `<div style="text-align:center;padding:20px;color:var(--green)"><div style="font-size:3rem">🏆</div><strong>¡Prompt perfecto!</strong><p style="color:var(--text2);font-size:0.85rem;margin-top:8px">Este prompt cumple todos los criterios profesionales.</p></div>`;
+  } else if (missing.length === 0) {
+    mc.innerHTML = `<div style="text-align:center;padding:20px;color:var(--cyan)"><div style="font-size:3rem">⭐</div><strong>¡Muy buen prompt!</strong><p style="color:var(--text2);font-size:0.85rem;margin-top:8px">Solo pequeños ajustes te separan del 10/10.</p></div>`;
+  } else {
+    let html = `<div class="section-title">❌ Elementos faltantes o débiles</div>`;
+    missing.forEach(c => {
+      html += `<div class="missing-item">
+        <span class="icon">${c.icon}</span>
+        <div><strong style="color:${c.color}">${c.name}</strong> (${c.result.score}/10)<br>
+        <span>${c.result.note.replace(' ✓','')}</span></div>
+      </div>`;
+    });
+    mc.innerHTML = html;
+  }
+  fc.style.display = 'block';
+}
+
+function renderOptimized(results, originalText) {
+  const oc = document.getElementById('optimizedCard');
+  const div = document.getElementById('optimizedContent');
+
+  // Build optimized prompt
+  const words = originalText.split(/\s+/);
+  const mainTopic = words.slice(0, 8).join(' ').replace(/[^\w\sáéíóúñÁÉÍÓÚÑ]/g, '');
+
+  const lacking = results.filter(c => c.result.score < 7).map(c => c.id);
+
+  let optimized = '';
+
+  // Always include role
+  optimized += `🎭 ROL:\nActúa como un experto profesional especializado en el tema que te solicito, con amplia experiencia práctica.\n\n`;
+
+  // Context
+  optimized += `🌐 CONTEXTO:\n${originalText}\n\n`;
+
+  // Task
+  if (lacking.includes('task')) {
+    optimized += `🎯 TAREA:\nPor favor, desarrolla de forma clara, completa y estructurada lo que se solicita arriba.\n\n`;
+  }
+
+  // Format
+  if (lacking.includes('format')) {
+    optimized += `📐 FORMATO DE SALIDA:\nPresenta tu respuesta en el siguiente formato:\n- Usa secciones claramente delimitadas con títulos\n- Incluye puntos numerados donde aplique\n- Máximo 500 palabras a menos que la tarea requiera más\n\n`;
+  }
+
+  // Tone
+  if (lacking.includes('tone')) {
+    optimized += `🗣️ TONO Y AUDIENCIA:\nMantén un tono profesional, claro y accesible. La respuesta debe ser adecuada para una audiencia con conocimiento intermedio del tema.\n\n`;
+  }
+
+  // Constraints
+  if (lacking.includes('constraints')) {
+    optimized += `⛔ RESTRICCIONES:\n- No uses jerga innecesaria ni términos ambiguos\n- Basa tus respuestas en información verificable\n- Si no tienes certeza sobre algo, indícalo claramente\n\n`;
+  }
+
+  // CoT
+  if (lacking.includes('reasoning')) {
+    optimized += `🧠 RAZONAMIENTO:\nAntes de dar tu respuesta final, analiza brevemente el problema paso a paso para asegurarte de que tu respuesta es precisa y completa.\n\n`;
+  }
+
+  // Examples
+  if (lacking.includes('examples')) {
+    optimized += `📝 EJEMPLO DE OUTPUT ESPERADO:\n[Ejemplo breve de cómo quieres que se vea la respuesta final — agrega aquí un ejemplo concreto si tienes uno]\n\n`;
+  }
+
+  optimized += `✅ Por favor confirma que entendiste la solicitud antes de comenzar, si algo no está claro.`;
+
+  optimizedPromptText = optimized;
+
+  div.innerHTML = `<div class="optimized-box" id="optimizedBox">${escapeHtml(optimized)}<button class="copy-float" onclick="copyOptimized()">📋 Copiar</button></div>`;
+  oc.style.display = 'block';
+}
+
+function escapeHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ===================== ACTIONS =====================
+function clearPrompt() {
+  document.getElementById('promptInput').value = '';
+  document.getElementById('charCount').textContent = '0 caracteres · 0 palabras';
+  document.getElementById('qualityHint').textContent = '—';
+  document.getElementById('resultsContent').innerHTML = `<div class="empty-state"><span class="big-icon">🎯</span>Escribe un prompt y presiona<br><strong>"Evaluar Prompt"</strong> para comenzar</div>`;
+  document.getElementById('feedbackCard').style.display = 'none';
+  document.getElementById('optimizedCard').style.display = 'none';
+  lastResult = null;
+  showToast('🗑️ Prompt limpiado');
+}
+
+function savePrompt() {
+  const text = document.getElementById('promptInput').value.trim();
+  if (!text) { showToast('⚠️ Escribe un prompt primero'); return; }
+  const score = lastResult ? lastResult.finalScore : null;
+  const entry = { id: Date.now(), text, score, date: new Date().toLocaleDateString('es-MX', {day:'2-digit',month:'short',year:'numeric'}) };
+  savedPrompts.unshift(entry);
+  if (savedPrompts.length > 30) savedPrompts.pop();
+  localStorage.setItem('savedPrompts', JSON.stringify(savedPrompts));
+  renderSaved();
+  showToast('💾 Prompt guardado correctamente');
+}
+
+function useOptimized() {
+  if (!optimizedPromptText) return;
+  document.getElementById('promptInput').value = optimizedPromptText;
+  updateCharCount();
+  document.getElementById('promptInput').scrollIntoView({behavior:'smooth'});
+  showToast('📋 Prompt optimizado cargado. ¡Ahora evalúalo!');
+}
+
+function copyOptimized() {
+  if (!optimizedPromptText) return;
+  navigator.clipboard.writeText(optimizedPromptText).then(() => showToast('📌 Copiado al portapapeles'));
+}
+
+function loadExample() {
+  const examples = [
+    `Actúa como un consultor experto en marketing digital con 10 años de experiencia en startups. Tengo una empresa de software B2B en México con 20 empleados y quiero aumentar mis leads calificados en un 30% en los próximos 3 meses. El presupuesto disponible es de $50,000 MXN mensuales. Por favor, crea una estrategia de contenido para LinkedIn dirigida a directores de tecnología y CEOs de empresas medianas. Presenta la estrategia en formato de tabla con columnas: Semana, Tipo de contenido, Tema específico, Llamada a acción y KPI esperado. Mantén un tono profesional pero accesible. Evita recomendaciones genéricas; basa todo en datos y casos reales. Incluye al menos 4 semanas de contenido.`,
+    `Escribe un email de ventas para mi producto SaaS de gestión de proyectos.`,
+    `Actúa como experto en nutrición deportiva. Mi objetivo es perder 5 kg en 2 meses manteniendo masa muscular. Entreno 4 veces por semana (pesas + cardio). Soy intolerante a la lactosa. Crea un plan alimenticio semanal en formato de tabla con: día, comida, alimento, cantidad en gramos y calorías aproximadas. Tono técnico pero comprensible. Evita productos con lactosa. Incluye una nota sobre suplementos recomendados al final.`,
+  ];
+  const idx = Math.floor(Math.random() * examples.length);
+  document.getElementById('promptInput').value = examples[idx];
+  updateCharCount();
+  showToast('💡 Ejemplo cargado');
+}
+
+function renderSaved() {
+  const list = document.getElementById('savedList');
+  if (!savedPrompts.length) {
+    list.innerHTML = `<div class="empty-state"><span class="big-icon">📂</span>Aún no hay prompts guardados.<br>Evalúa y guarda tus mejores prompts.</div>`;
+    return;
+  }
+  list.innerHTML = savedPrompts.map((p, i) => {
+    const col = p.score ? getScoreColor(p.score) : '#8b949e';
+    const scoreText = p.score ? `${p.score}/10` : 'Sin eval.';
+    return `<div class="saved-item" onclick="loadSaved(${i})">
+      <div class="saved-item-top">
+        <span class="saved-score-badge" style="background:${col}22;color:${col}">⭐ ${scoreText}</span>
+        <span class="saved-date">${p.date}</span>
+        <button class="saved-del" onclick="event.stopPropagation();deleteSaved(${i})">✕</button>
+      </div>
+      <div class="saved-preview">${p.text.substring(0, 80)}${p.text.length > 80 ? '...' : ''}</div>
+    </div>`;
+  }).join('');
+}
+
+function loadSaved(i) {
+  document.getElementById('promptInput').value = savedPrompts[i].text;
+  updateCharCount();
+  document.getElementById('promptInput').scrollIntoView({behavior:'smooth'});
+  showToast('📂 Prompt cargado');
+}
+
+function deleteSaved(i) {
+  savedPrompts.splice(i, 1);
+  localStorage.setItem('savedPrompts', JSON.stringify(savedPrompts));
+  renderSaved();
+  showToast('🗑️ Prompt eliminado');
+}
+
+function exportAll() {
+  if (!savedPrompts.length) { showToast('⚠️ No hay prompts guardados'); return; }
+  let txt = `PROMPT EVALUATOR PRO — Exportación\n${'='.repeat(50)}\nFecha: ${new Date().toLocaleDateString('es-MX')}\n${'='.repeat(50)}\n\n`;
+  savedPrompts.forEach((p, i) => {
+    txt += `PROMPT #${i+1} — Puntuación: ${p.score||'N/A'}/10 — ${p.date}\n${'-'.repeat(40)}\n${p.text}\n\n`;
+  });
+  const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `prompts_exportados_${Date.now()}.txt`;
+  a.click();
+  showToast('⬇️ Exportación descargada');
+}
+
+// ===================== CHAR COUNTER =====================
+document.getElementById('promptInput').addEventListener('input', updateCharCount);
+
+function updateCharCount() {
+  const t = document.getElementById('promptInput').value;
+  const words = t.trim() ? t.trim().split(/\s+/).length : 0;
+  document.getElementById('charCount').textContent = `${t.length} caracteres · ${words} palabras`;
+  const hint = document.getElementById('qualityHint');
+  if (words < 10) { hint.textContent = '⚠️ Muy corto'; hint.style.color = 'var(--red)'; }
+  else if (words < 25) { hint.textContent = '📝 Mejorable'; hint.style.color = 'var(--yellow)'; }
+  else if (words < 60) { hint.textContent = '👍 Aceptable'; hint.style.color = 'var(--blue)'; }
+  else { hint.textContent = '⭐ Buena extensión'; hint.style.color = 'var(--green)'; }
+}
+
+// ===================== TOAST =====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2500);
+}
+
+// ===================== INIT =====================
+renderSaved();
+</script>
+</body>
+</html>
